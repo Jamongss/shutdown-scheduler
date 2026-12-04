@@ -151,7 +151,7 @@ echo.
 REM ---------- [5/6] PyInstaller build ----------
 echo [5/6] Running PyInstaller...
 echo      (this may take 30s ~ 2min)
-!PY_CMD! -m PyInstaller --onefile --noconsole --name shutdown_scheduler --add-data "cfg;cfg" --collect-data customtkinter --hidden-import customtkinter --icon app_icon.ico --uac-admin shutdown_scheduler.py
+!PY_CMD! -m PyInstaller --onefile --noconsole --name shutdown_scheduler --add-data "cfg\*.py;cfg" --collect-data customtkinter --hidden-import customtkinter --icon app_icon.ico --uac-admin shutdown_scheduler.py
 if errorlevel 1 (
     echo [FAIL] PyInstaller build failed
     goto :fail
