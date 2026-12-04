@@ -52,7 +52,7 @@ THEME_IDS = [
 ]
 ACTIONS = [ACTION_SHUTDOWN, ACTION_RESTART, ACTION_MONITOR_OFF]
 # 자료 파일(설계안 기계 추출본)은 레포 밖에 있어 THEMES·PALETTE_OVERRIDES 의 지문으로 대조함
-DATA_FILE_SHA256 = "5293be83811459431e503a3e9a6834282a820c07e8dedd1f0853c40729f564ce"
+DATA_FILE_SHA256 = "a63bbec4df0e1af24e7065e72ce11fcebb644d26c43000571f005f1981cee843"
 
 
 @pytest.fixture(autouse=True)
@@ -137,8 +137,8 @@ def _node(tokens: dict[str, Any], path: str) -> str:
     return node
 
 
-def test_palette_restores_39_paths() -> None:
-    assert sum(len(v) for v in theme.PALETTE_OVERRIDES.values()) == 39
+def test_palette_restores_42_paths() -> None:
+    assert sum(len(v) for v in theme.PALETTE_OVERRIDES.values()) == 42
     for theme_id, overrides in theme.PALETTE_OVERRIDES.items():
         tokens = theme.get_theme(theme_id, False)["tokens"]
         for path, color in overrides.items():
@@ -153,8 +153,12 @@ def test_palette_leaves_other_values() -> None:
     assert restored["surface"] == fixed["surface"]
 
 
-def test_rose_has_nothing_to_restore() -> None:
-    assert theme.get_theme("rose", False) == theme.THEMES["rose"]
+def test_rose_restores_only_badge_text() -> None:
+    fixed = copy.deepcopy(theme.THEMES["rose"])
+    restored = theme.get_theme("rose", False)
+    assert restored["tokens"]["actions"]["shutdown"]["accentText"] == "#eb6f92"
+    fixed["tokens"]["actions"]["shutdown"]["accentText"] = "#eb6f92"
+    assert restored == fixed
 
 
 def test_get_theme_does_not_mutate_themes() -> None:
@@ -668,11 +672,11 @@ def test_guard_no_ttk_and_only_t_zero() -> None:
 
 def test_guard_versions_match() -> None:
     root = os.path.dirname(os.path.abspath(ss.__file__))
-    assert config.APP_VERSION == "1.3.0"
+    assert config.APP_VERSION == "1.3.1"
     with open(os.path.join(root, "installer.iss"), encoding="utf-8") as f:
-        assert '#define MyAppVersion "1.3.0"' in f.read()
+        assert '#define MyAppVersion "1.3.1"' in f.read()
     with open(os.path.join(root, "build.bat"), encoding="utf-8") as f:
-        assert "ShutdownScheduler_Setup_1.3.0.exe" in f.read()
+        assert "ShutdownScheduler_Setup_1.3.1.exe" in f.read()
 
 
 def test_swatch_image_cells_and_border() -> None:
@@ -1375,9 +1379,26 @@ def test_contrast_toggle_uses_original_palette(
     assert dlg._tokens["actions"]["shutdown"]["buttonFill"] == "#d0443d"
 
 
-def test_rose_contrast_toggle_updates_switch_without_repaint(
+def test_rose_contrast_toggle_repaints_badge_text(
     settings_app: tuple[Any, Any, Any],
 ) -> None:
+    app, dlg, settings = settings_app
+    _switch(app, "rose")
+    _, contrast = _switches(settings)
+    with mock.patch.object(dlg, "apply_theme") as repaint:
+        contrast.toggle()
+    repaint.assert_called_once()
+    tokens = repaint.call_args.args[0]["tokens"]
+    assert tokens["actions"]["shutdown"]["accentText"] == "#eb6f92"
+    assert settings._contrast_var.get() is False
+
+
+def test_contrast_toggle_without_overrides_skips_repaint(
+    monkeypatch: pytest.MonkeyPatch, settings_app: tuple[Any, Any, Any]
+) -> None:
+    """복원할 값이 없는 테마면 보정을 꺼도 다시 그리지 않음."""
+    # v1.3.1 부터 복원 항목 없는 테마가 없어 rose 를 비워 그 경로를 지킴
+    monkeypatch.setitem(theme.PALETTE_OVERRIDES, "rose", {})
     app, dlg, settings = settings_app
     _switch(app, "rose")
     _, contrast = _switches(settings)

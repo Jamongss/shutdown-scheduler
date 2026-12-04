@@ -230,7 +230,14 @@ def test_toggle_save_failure_keeps_memory_and_warns(appdata: Any, start: bool) -
     expected_type = "monitor_off_off" if start else "monitor_off_on"
     assert app._show_confirm_toast.call_args.kwargs["toast_type"] == expected_type
     app.tray_icon.update_menu.assert_called_once()
-    assert ss.load_settings()[SETTINGS_KEY_MONITOR_OFF] is False
+    # 저장 실패로 settings.json 이 없으니 기본값이 나와야 함
+    assert ss.load_settings()[SETTINGS_KEY_MONITOR_OFF] is ss.MONITOR_OFF_DEFAULT
+
+
+# B-1a. settings.json 이 없으면 모니터 끄기는 켜짐(v1.3.1 기본값)
+def test_load_settings_default_monitor_off_on(appdata: Any) -> None:
+    assert not os.path.exists(ss._settings_path())
+    assert ss.load_settings()[SETTINGS_KEY_MONITOR_OFF] is True
 
 
 # B-2. 저장 실패 — 메모리·토스트·메뉴는 바뀌지만 진행 중 예약(lead=None)엔 영향 없음
@@ -278,21 +285,21 @@ def test_replace_failure_keeps_old_file(
     assert os.path.exists(ss._settings_path() + ".tmp")
 
 
-# B-4. JSON 이지만 dict 가 아니거나 UTF-8 이 아니면 기본값 False
+# B-4. JSON 이지만 dict 가 아니거나 UTF-8 이 아니면 기본값
 @pytest.mark.parametrize("raw", [b"[true]", b"null", b"true", b"\xff\xfe\x00{", b""])
 def test_load_settings_odd_content(appdata: Any, raw: bytes) -> None:
     path = ss._settings_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
         f.write(raw)
-    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: False}
+    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: ss.MONITOR_OFF_DEFAULT}
 
 
-# B-5. 설정 키가 없으면 load_settings 는 False, lead=None 이면 실행 시 끄지 않음
-def test_missing_key_means_off(
+# B-5. 설정 키가 없으면 load_settings 는 기본값, lead=None 이면 실행 시 끄지 않음
+def test_missing_key_means_default(
     monkeypatch: pytest.MonkeyPatch, ddc: FakeDdc, appdata: Any
 ) -> None:
-    """키 없는 설정은 False 로 읽고, lead=None 실행은 열거·쓰기 0회.
+    """키 없는 설정은 기본값으로 읽고, lead=None 실행은 열거·쓰기 0회.
 
     바꾼 이유: 실행 판단이 설정값에서 예약 때 복사한 _monitor_lead_sec 으로 바뀜.
     """
@@ -300,7 +307,7 @@ def test_missing_key_means_off(
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write("{}")
-    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: False}
+    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: ss.MONITOR_OFF_DEFAULT}
 
     _install_run(monkeypatch, ddc, returncode=0)
     app = _make_app(ACTION_SHUTDOWN, False)

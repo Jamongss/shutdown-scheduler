@@ -388,19 +388,19 @@ def test_budget_blocks_retry(monkeypatch: pytest.MonkeyPatch, ddc: FakeDdc) -> N
     assert ddc.events.count("enum") == 1
 
 
-# 8. 설정 파일 없음·깨짐 → 기본값 False, 저장 뒤 다시 읽으면 유지
+# 8. 설정 파일 없음·깨짐 → 기본값, 저장 뒤 다시 읽으면 유지
 def test_settings_default_and_roundtrip(appdata: Any) -> None:
-    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: False}
+    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: ss.MONITOR_OFF_DEFAULT}
 
     path = ss._settings_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write("{broken")
-    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: False}
+    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: ss.MONITOR_OFF_DEFAULT}
 
     with open(path, "w", encoding="utf-8") as f:
         json.dump({SETTINGS_KEY_MONITOR_OFF: "yes"}, f)
-    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: False}
+    assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: ss.MONITOR_OFF_DEFAULT}
 
     assert ss.save_settings({SETTINGS_KEY_MONITOR_OFF: True}) is True
     assert ss.load_settings() == {SETTINGS_KEY_MONITOR_OFF: True}

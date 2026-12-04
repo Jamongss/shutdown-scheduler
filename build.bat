@@ -173,7 +173,7 @@ echo.
 
 echo ============================================================
 echo  [OK] Build complete
-echo  Installer: %~dp0dist_package\ShutdownScheduler_Setup_1.3.0.exe
+echo  Installer: %~dp0dist_package\ShutdownScheduler_Setup_1.3.1.exe
 echo.
 echo  Distribute this single .exe file. Users just double-click
 echo  it to install (UAC prompt will appear).

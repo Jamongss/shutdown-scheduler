@@ -1072,15 +1072,11 @@ def test_extend_toast_shows_capped_amount(
 
 
 # 10-6. 남은 시간이 상한 1초 안이면 늘릴 것이 없으므로 "0초 연장" 토스트를 띄우면 안 됨
-@pytest.mark.xfail(
-    strict=True,
-    reason="왓슨 최종 재검증 발견: _capped_add 가 0 을 돌려도 Timer 를 다시 걸고 "
-    "'HH:MM으로 0초 연장' 토스트를 띄움 (남은 이슈, 수정 후 xfail 제거)",
-)
 def test_extend_no_zero_second_toast(monkeypatch: pytest.MonkeyPatch) -> None:
     app = _sched_app(monkeypatch)
     app.schedule_action(ACTION_SHUTDOWN, 1800)
     app.scheduled_time = datetime.now() + timedelta(seconds=_MAX - 0.5)
+    app._show_confirm_toast.reset_mock()  # 예약 확정 토스트는 세지 않음
     n = len(_Timer.created)
     app.extend_schedule(600)
     assert not app._show_confirm_toast.called

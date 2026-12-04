@@ -54,6 +54,7 @@ DEFAULT_LIGHT_THEME_ID: str = "light"
 SWITCH_KNOB: str = "#ffffff"
 
 # 값은 설계안 p10~p16 표에서 기계 추출함 (가독성 보정 적용된 tokens)
+# v1.3.1 에 배지 글자 대비 4.5 보정으로 accentText 13개를 바꿈
 THEMES: dict[str, dict[str, Any]] = {
     "gh": {
         "id": "gh",
@@ -153,7 +154,7 @@ THEMES: dict[str, dict[str, Any]] = {
             "actions": {
                 "shutdown": {
                     "accent": "#eb6f92",
-                    "accentText": "#eb6f92",
+                    "accentText": "#ec7093",
                     "tabFill": "#eb6f92",
                     "onTab": "#191724",
                     "buttonFill": "#eb6f92",
@@ -194,7 +195,7 @@ THEMES: dict[str, dict[str, Any]] = {
             "actions": {
                 "shutdown": {
                     "accent": "#fb4934",
-                    "accentText": "#f58366",
+                    "accentText": "#f88568",
                     "tabFill": "#fb5440",
                     "onTab": "#282828",
                     "buttonFill": "#cc241d",
@@ -202,7 +203,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "restart": {
                     "accent": "#fe8019",
-                    "accentText": "#fe8019",
+                    "accentText": "#fe913a",
                     "tabFill": "#fe8019",
                     "onTab": "#282828",
                     "buttonFill": "#fe8019",
@@ -210,7 +211,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "monitor": {
                     "accent": "#83a598",
-                    "accentText": "#8daa9b",
+                    "accentText": "#98b4a4",
                     "tabFill": "#83a598",
                     "onTab": "#282828",
                     "buttonFill": "#83a598",
@@ -235,7 +236,7 @@ THEMES: dict[str, dict[str, Any]] = {
             "actions": {
                 "shutdown": {
                     "accent": "#f47067",
-                    "accentText": "#e8908d",
+                    "accentText": "#ee9491",
                     "tabFill": "#f47067",
                     "onTab": "#22272e",
                     "buttonFill": "#ca4942",
@@ -243,7 +244,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "restart": {
                     "accent": "#e0823d",
-                    "accentText": "#da9c6f",
+                    "accentText": "#dfa072",
                     "tabFill": "#e0823d",
                     "onTab": "#22272e",
                     "buttonFill": "#e0823d",
@@ -251,7 +252,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "monitor": {
                     "accent": "#539bf5",
-                    "accentText": "#72abf1",
+                    "accentText": "#79b2f6",
                     "tabFill": "#539bf5",
                     "onTab": "#22272e",
                     "buttonFill": "#539bf5",
@@ -276,7 +277,7 @@ THEMES: dict[str, dict[str, Any]] = {
             "actions": {
                 "shutdown": {
                     "accent": "#e06c75",
-                    "accentText": "#cd858f",
+                    "accentText": "#d18892",
                     "tabFill": "#e06c75",
                     "onTab": "#1e2127",
                     "buttonFill": "#e06c75",
@@ -366,7 +367,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "restart": {
                     "accent": "#d08770",
-                    "accentText": "#ddb6ab",
+                    "accentText": "#dfb8ad",
                     "tabFill": "#d28c76",
                     "onTab": "#2e3440",
                     "buttonFill": "#d28c76",
@@ -374,7 +375,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "monitor": {
                     "accent": "#88c0d0",
-                    "accentText": "#92c5d4",
+                    "accentText": "#9fd0df",
                     "tabFill": "#88c0d0",
                     "onTab": "#2e3440",
                     "buttonFill": "#88c0d0",
@@ -440,7 +441,7 @@ THEMES: dict[str, dict[str, Any]] = {
             "actions": {
                 "shutdown": {
                     "accent": "#cf222e",
-                    "accentText": "#cf222e",
+                    "accentText": "#c30d25",
                     "tabFill": "#cf222e",
                     "onTab": "#ffffff",
                     "buttonFill": "#cf222e",
@@ -448,7 +449,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "restart": {
                     "accent": "#bc4c00",
-                    "accentText": "#b44a02",
+                    "accentText": "#a84402",
                     "tabFill": "#bc4c00",
                     "onTab": "#ffffff",
                     "buttonFill": "#bc4c00",
@@ -456,7 +457,7 @@ THEMES: dict[str, dict[str, Any]] = {
                 },
                 "monitor": {
                     "accent": "#0969da",
-                    "accentText": "#0a66d1",
+                    "accentText": "#0560c7",
                     "tabFill": "#0969da",
                     "onTab": "#ffffff",
                     "buttonFill": "#0969da",
@@ -468,6 +469,7 @@ THEMES: dict[str, dict[str, Any]] = {
 }
 
 # 가독성 보정을 끌 때 되돌릴 원본값 (점 경로 → 원본 색). 설계안 8장에 기록된 39경로뿐임
+# v1.3.1 배지 대비 4.5 보정으로 accentText 원본 3경로를 더해 42경로임
 PALETTE_OVERRIDES: dict[str, dict[str, str]] = {
     "gh": {
         "actions.shutdown.onTab": "#ffffff",
@@ -477,11 +479,12 @@ PALETTE_OVERRIDES: dict[str, dict[str, str]] = {
         "actions.monitor.onTab": "#ffffff",
     },
     "tokyo": {"textMuted": "#737aa2"},
-    "rose": {},
+    "rose": {"actions.shutdown.accentText": "#eb6f92"},
     "gruv": {
         "textMuted": "#a89984",
         "actions.shutdown.tabFill": "#fb4934",
         "actions.shutdown.accentText": "#fb4934",
+        "actions.restart.accentText": "#fe8019",
         "actions.monitor.accentText": "#83a598",
     },
     "dim": {
@@ -517,6 +520,7 @@ PALETTE_OVERRIDES: dict[str, dict[str, str]] = {
     },
     "light": {
         "textMuted": "#656d76",
+        "actions.shutdown.accentText": "#cf222e",
         "actions.restart.accentText": "#bc4c00",
         "actions.monitor.accentText": "#0969da",
     },

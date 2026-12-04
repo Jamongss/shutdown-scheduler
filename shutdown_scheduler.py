@@ -5566,7 +5566,7 @@ class ShutdownScheduler:
 
         종료 예약이 있으면 종료에, 단독 모니터 예약만 있으면 그것에 적용한다.
         남은 시간이 0 이하이거나 예약이 없거나 즉시 실행 경로면 무시한다.
-        결과가 MAX_SCHEDULE_SECONDS 를 넘으면 상한까지만 늘리고, 이미 상한이면 무시한다.
+        결과가 MAX_SCHEDULE_SECONDS 를 넘으면 상한까지만 늘리고, 늘릴 수 있는 시간이 1초 미만이면 무시한다.
 
         Args:
             add_seconds: 늘릴 초
@@ -5587,6 +5587,9 @@ class ShutdownScheduler:
             if remaining <= 0 or remaining >= MAX_SCHEDULE_SECONDS:
                 return
             added = _capped_add(remaining, add_seconds)
+            # 상한 1초 안이면 늘릴 것이 없어 토스트·Timer 재설정을 막음
+            if added <= 0:
+                return
             new_total = remaining + added
             self._arm_shutdown_timers(new_total)
             lead = self._monitor_lead_sec
@@ -5606,6 +5609,9 @@ class ShutdownScheduler:
         if remaining <= 0 or remaining >= MAX_SCHEDULE_SECONDS:
             return
         added = _capped_add(remaining, add_seconds)
+        # 상한 1초 안이면 늘릴 것이 없어 토스트·Timer 재설정을 막음
+        if added <= 0:
+            return
         self._solo_monitor.arm(remaining + added)
         self._save_schedule()
         new_due = self._solo_monitor.due

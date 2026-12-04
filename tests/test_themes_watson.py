@@ -840,24 +840,7 @@ def test_contrast_of_pairs_on_screen(theme_id: str) -> None:
             )
 
 
-# 확정안의 4.5 대상 밖이라 합격 기준 위반은 아님. 토큰을 고치면 strict 로 알 수 있게 둠
-BADGE_BELOW_4_5 = {"rose", "gruv", "dim", "one", "nord", "light"}
-
-
-@pytest.mark.parametrize(
-    "theme_id",
-    [
-        pytest.param(
-            theme_id,
-            marks=(
-                pytest.mark.xfail(strict=True, reason="배지 글자 대비 4.5 미만")
-                if theme_id in BADGE_BELOW_4_5
-                else ()
-            ),
-        )
-        for theme_id in THEME_IDS
-    ],
-)
+@pytest.mark.parametrize("theme_id", THEME_IDS)
 def test_contrast_of_scheduled_badge(theme_id: str) -> None:
     tokens = theme.get_theme(theme_id)["tokens"]
     for name, group in tokens["actions"].items():

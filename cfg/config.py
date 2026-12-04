@@ -145,7 +145,7 @@ TOOLTIP_UPDATE_INTERVAL_MS: int = 1000
 QUEUE_POLL_INTERVAL_MS: int = 50
 
 # --- 앱 버전 ---
-APP_VERSION: str = "1.3.0"
+APP_VERSION: str = "1.3.1"
 
 # --- 동작 종류 ---
 ACTION_SHUTDOWN: str = "shutdown"
@@ -184,7 +184,7 @@ SHUTDOWN_TRACE_FILE_NAME: str = "shutdown_trace.log"
 SHUTDOWN_TRACE_MAX_BYTES: int = 1024 * 1024
 
 # --- 종료 시 모니터 끄기 (DDC/CI VCP 0xD6) ---
-MONITOR_OFF_DEFAULT: bool = False
+MONITOR_OFF_DEFAULT: bool = True
 # 주 모니터는 5, 세로 모니터는 4 로 꺼짐 — 실측값임
 MONITOR_OFF_VCP_SEQUENCE: tuple[int, ...] = (5, 4)
 # 종료 접수 뒤 로그오프 알림까지 약 2초라 그 안에 끝냄
